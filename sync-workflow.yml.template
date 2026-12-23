@@ -1,0 +1,23 @@
+# 定时调用 Render 后端的 /api/sync 触发采集，绕过 Render 免费层休眠限制
+# 需在 GitHub 仓库 Settings -> Secrets 配置：
+#   RENDER_URL    例如 https://jibiaotong.onrender.com（不要带末尾斜杠）
+#   SYNC_TOKEN    与 Render 环境变量 SYNC_TOKEN 保持一致
+name: 定时采集招投标信息
+
+on:
+  schedule:
+    # UTC 时间，每 6 小时执行一次（北京时间 02:00 / 08:00 / 14:00 / 20:00）
+    - cron: "0 2,8,14,20 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 唤醒并触发采集
+        run: |
+          echo "触发采集: ${{ secrets.RENDER_URL }}/api/sync"
+          curl -fsS -X POST "${{ secrets.RENDER_URL }}/api/sync" \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer ${{ secrets.SYNC_TOKEN }}" \
+            -d '{}'
