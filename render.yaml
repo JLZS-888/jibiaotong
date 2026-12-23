@@ -1,0 +1,27 @@
+# Render Blueprint：计标通后端服务
+# 部署方式：Render 控制台 New -> Blueprint -> 关联 jlzs-888/jibiaotong，自动读取本文件
+services:
+  - type: web
+    name: jibiaotong
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: NODE_VERSION
+        value: "22"
+      - key: ADMIN_USER
+        sync: false
+      - key: ADMIN_PASS
+        sync: false
+      # SYNC_TOKEN 由用户自定义，需与 GitHub 仓库 Secrets 中的 SYNC_TOKEN 保持一致
+      - key: SYNC_TOKEN
+        sync: false
+      - key: ZHAOBIAO_API_KEY
+        sync: false
+      - key: XUNBIAO_API_KEY
+        sync: false
