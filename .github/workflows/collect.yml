@@ -1,0 +1,37 @@
+# 纯 GitHub 定时采集：运行 collect.js 并把共享数据写回仓库，所有设备读取同一份数据
+# 可选 Secrets：ZHAOBIAO_API_KEY、XUNBIAO_API_KEY（配置后自动采集真实标讯）
+name: 定时采集并更新共享数据
+
+on:
+  schedule:
+    # UTC 时间，每 6 小时（北京时间 02:00 / 08:00 / 14:00 / 20:00）
+    - cron: "0 2,8,14,20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: 运行采集并更新 shared-data.json
+        env:
+          ZHAOBIAO_API_KEY: ${{ secrets.ZHAOBIAO_API_KEY }}
+          XUNBIAO_API_KEY: ${{ secrets.XUNBIAO_API_KEY }}
+        run: node collect.js
+      - name: 提交共享数据
+        run: |
+          git config user.name "jibiaotong-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add shared-data.json
+          if git diff --cached --quiet; then
+            echo "无数据变化，跳过提交"
+          else
+            git commit -m "chore: 定时更新共享标讯数据 $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
