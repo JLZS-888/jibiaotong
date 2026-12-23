@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>计标通 · 计量校准招投标信息平台</title>
+  <meta name="description" content="聚焦计量、校准领域的全国招投标信息聚合平台，提供招标公告、中标公示、计量检定、仪器校准、实验室认可等信息检索与订阅。" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ============ 顶部导航 ============ -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#home" onclick="switchView('portal');return false;">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="34" height="34">
+            <rect x="1" y="1" width="34" height="34" rx="9" fill="#1a56a8"/>
+            <path d="M9 24.5h18M11 24.5v-7.5c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2v7.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M15 24.5v-4.5M18 24.5v-4.5M21 24.5v-4.5" stroke="#8fc3ff" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M18 10.5v4M15.5 12.5h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>计标通</strong>
+          <small>计量 · 校准招投标信息平台</small>
+        </span>
+      </a>
+
+      <nav class="nav" id="mainNav">
+        <a href="#home" class="nav-link active" data-nav="home" onclick="switchView('portal');resetFilters();return false;">首页</a>
+        <a href="#list" class="nav-link" data-nav="list" onclick="switchView('portal');scrollToList();return false;">招标公告</a>
+        <a href="#stats" class="nav-link" data-nav="stats" onclick="switchView('portal');scrollToStats();return false;">数据看板</a>
+        <a href="#subscribe" class="nav-link" data-nav="subscribe" onclick="openSubscribe();return false;">我的订阅</a>
+        <a href="#fav" class="nav-link" data-nav="fav" onclick="openFavorites();return false;">我的收藏</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="live-badge" id="modeBadge" title="数据运行模式"><i></i> 检测中…</span>
+        <button class="btn btn-outline btn-sm" id="adminEntryBtn" onclick="openAdminLogin()">管理后台</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ 前台视图 ============ -->
+  <main id="portalView">
+    <!-- Hero 搜索区 -->
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">专注计量检测行业 · 全国招投标信息聚合</div>
+          <h1>计量 · 校准招投标信息<br /><span>一网打尽，先人一步</span></h1>
+          <p>汇聚政府采购网、公共资源交易平台及行业平台的计量检定、仪器校准、实验室认可、标准物质等招标与中标公告，按关键词、地区、类型精准筛选。</p>
+        </div>
+        <div class="hero-search-card">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="heroSearchInput" type="text" placeholder="搜索项目名称、采购人、项目编号、计量器具…" autocomplete="off" onkeydown="if(event.key==='Enter')applyHeroSearch()" />
+            <button class="btn btn-primary" onclick="applyHeroSearch()">搜索</button>
+          </div>
+          <div class="hot-terms">
+            <span>热门检索：</span>
+            <a href="#" onclick="quickSearch('检定');return false;">强制检定</a>
+            <a href="#" onclick="quickSearch('校准');return false;">仪器校准</a>
+            <a href="#" onclick="quickSearch('压力表');return false;">压力表</a>
+            <a href="#" onclick="quickSearch('电能表');return false;">电能表</a>
+            <a href="#" onclick="quickSearch('CNAS');return false;">CNAS</a>
+            <a href="#" onclick="quickSearch('标准物质');return false;">标准物质</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-wave" aria-hidden="true"></div>
+    </section>
+
+    <!-- 核心统计条 -->
+    <section class="wrap stats-strip" id="statsStrip">
+      <div class="stat-card">
+        <div class="stat-icon stat-blue"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <div><div class="stat-num" id="statTotal">0</div><div class="stat-label">公告总量</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-green"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div>
+        <div><div class="stat-num" id="statWeek">0</div><div class="stat-label">近 7 日新增</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-orange"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 17l6-6 4 4 8-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div><div class="stat-num" id="statBudget">0</div><div class="stat-label">涉及预算规模</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-purple"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div>
+        <div><div class="stat-num" id="statRegions">0</div><div class="stat-label">覆盖省市</div></div>
+      </div>
+    </section>
+
+    <!-- 主体：筛选 + 列表 -->
+    <section class="wrap main-section" id="listSection">
+      <aside class="filters" id="filterPanel">
+        <div class="filter-head">
+          <h3>精确筛选</h3>
+          <button class="btn-link" onclick="resetFilters()">重置全部</button>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">公告类型</label>
+          <div class="chip-group" id="filterType"></div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">业务领域</label>
+          <div class="chip-group" id="filterCategory"></div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">覆盖地区（可多选）<button class="btn-link" style="float:right" onclick="clearRegions()">不限</button></label>
+          <div class="chip-group chip-scroll" id="filterRegions"></div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">采购方式</label>
+          <select class="select" id="filterMethod" onchange="onFilterChange()">
+            <option value="">全部方式</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">预算金额</label>
+          <select class="select" id="filterBudget" onchange="onFilterChange()">
+            <option value="">不限</option>
+            <option value="0-300000">30 万以下</option>
+            <option value="300000-1000000">30 万 – 100 万</option>
+            <option value="1000000-3000000">100 万 – 300 万</option>
+            <option value="3000000-999999999">300 万以上</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">发布时间</label>
+          <select class="select" id="filterTime" onchange="onFilterChange()">
+            <option value="">不限</option>
+            <option value="7">近 7 天</option>
+            <option value="15">近 15 天</option>
+            <option value="30">近 30 天</option>
+          </select>
+        </div>
+
+        <div class="filter-tip">
+          <strong>数据说明</strong>
+          <p>当前展示为真实公告格式的示例数据。生产环境可在管理后台录入，或接入公开招投标数据源定时同步。</p>
+        </div>
+      </aside>
+
+      <div class="results">
+        <div class="results-bar">
+          <div class="results-title">
+            <h2 id="listTitle">全部招投标信息</h2>
+            <span class="count-badge" id="resultCount">0 条</span>
+          </div>
+          <div class="results-tools">
+            <button class="btn btn-soft btn-sm" id="mobileFilterBtn" onclick="toggleMobileFilters()">筛选</button>
+            <label class="sort-label">排序：
+              <select class="select select-sm" id="sortSelect" onchange="onFilterChange()">
+                <option value="date">按发布时间</option>
+                <option value="budget">按预算金额</option>
+                <option value="deadline">按截止时间</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="active-tags" id="activeTags"></div>
+
+        <div class="notice-list" id="noticeList"></div>
+
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </section>
+
+    <!-- 数据看板 -->
+    <section class="wrap dashboard" id="dashboardSection">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">DATA INSIGHT</div>
+          <h2>数据看板</h2>
+          <p>按公告类型、业务领域与地区分布，快速把握计量校准市场动态</p>
+        </div>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h3>公告类型分布</h3>
+          <div class="bar-chart" id="chartType"></div>
+        </div>
+        <div class="dash-card">
+          <h3>业务领域分布</h3>
+          <div class="bar-chart" id="chartCategory"></div>
+        </div>
+        <div class="dash-card dash-card-wide">
+          <h3>各地区公告数量（Top 12）</h3>
+          <div class="region-chart" id="chartRegion"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 管理后台视图 ============ -->
+  <main id="adminView" class="hidden">
+    <div class="wrap admin-wrap">
+      <div class="admin-header">
+        <div>
+          <div class="section-eyebrow">ADMIN CONSOLE</div>
+          <h2>数据管理后台</h2>
+          <p>维护公告数据、配置招标网 / 寻标网数据源、管理采集覆盖地区与定时同步</p>
+        </div>
+        <div class="admin-header-actions">
+          <button class="btn btn-outline btn-sm" onclick="switchView('portal')">返回前台</button>
+          <button class="btn btn-ghost btn-sm" onclick="adminLogout()">退出登录</button>
+        </div>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="notices" onclick="switchAdminTab('notices')">公告管理</button>
+        <button class="admin-tab" data-tab="sources" onclick="switchAdminTab('sources')">数据源与采集</button>
+        <button class="admin-tab" data-tab="coverage" onclick="switchAdminTab('coverage')">覆盖地区配置</button>
+      </div>
+
+      <!-- 公告管理面板 -->
+      <div id="adminTabNotices">
+      <div class="admin-stats">
+        <div class="admin-stat"><span>当前公告数</span><strong id="adminTotal">0</strong></div>
+        <div class="admin-stat"><span>招标公告</span><strong id="adminTender">0</strong></div>
+        <div class="admin-stat"><span>中标公告</span><strong id="adminWin">0</strong></div>
+        <div class="admin-stat"><span>示例数据</span><strong id="adminDemo">0</strong></div>
+      </div>
+
+      <div class="admin-toolbar">
+        <div class="admin-toolbar-left">
+          <button class="btn btn-primary" onclick="openEditor()">+ 新增公告</button>
+          <button class="btn btn-soft" onclick="document.getElementById('importFile').click()">批量导入</button>
+          <input type="file" id="importFile" accept=".csv,.json" class="hidden" onchange="handleImport(event)" />
+          <button class="btn btn-soft" onclick="exportData('csv')">导出 CSV</button>
+          <button class="btn btn-soft" onclick="exportData('json')">导出 JSON</button>
+        </div>
+        <div class="admin-toolbar-right">
+          <input class="input input-sm" id="adminSearch" placeholder="后台快速检索…" oninput="renderAdminTable()" />
+          <button class="btn btn-ghost btn-sm" onclick="resetDemoData()">恢复示例数据</button>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>编号</th>
+              <th>公告标题</th>
+              <th>类型</th>
+              <th>地区</th>
+              <th>预算/金额</th>
+              <th>发布日期</th>
+              <th>来源</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+      </div>
+
+      <!-- 数据源与采集面板 -->
+      <div id="adminTabSources" class="hidden">
+        <div class="coverage-card">
+          <h3>后端服务连接</h3>
+          <p class="coverage-hint">若后端部署在独立服务器，在此填写其地址（如 <code>https://api.example.com</code>），静态页面即可连接云端共享数据库与自动采集。留空则使用同源地址。</p>
+          <div class="coverage-inline">
+            <input class="input" id="apiBaseInput" style="max-width:360px" placeholder="https://your-server.com （同源可留空）" />
+            <button class="btn btn-soft" onclick="saveApiBase()">保存并连接</button>
+          </div>
+        </div>
+        <div class="source-intro">
+          <strong>接入招投标数据源</strong>
+          <p>填入各平台 API 凭证后即可自动采集「计量、校准」相关标讯。未填凭证的渠道会跳过，不影响其他渠道运行。关键词与覆盖地区可在「覆盖地区配置」中调整。</p>
+          <div class="source-sync-bar">
+            <button class="btn btn-primary" onclick="runSync('')">立即采集全部</button>
+            <span class="sync-status" id="syncStatus">就绪</span>
+          </div>
+        </div>
+        <div class="source-grid" id="sourceGrid"></div>
+
+        <div class="log-card">
+          <h3>最近采集日志</h3>
+          <div id="syncLogs" class="log-list"></div>
+        </div>
+      </div>
+
+      <!-- 覆盖地区配置面板 -->
+      <div id="adminTabCoverage" class="hidden">
+        <div class="coverage-card">
+          <h3>采集覆盖地区（可选）</h3>
+          <p class="coverage-hint">不勾选任何地区 = 采集全国；勾选后仅同步所选省市的标讯。前台访客仍可自由多选地区筛选。</p>
+          <div class="chip-group" id="coverageRegions"></div>
+          <div class="coverage-actions">
+            <button class="btn-link" onclick="selectAllCoverage()">全选</button>
+            <button class="btn-link" onclick="clearCoverage()">清空（全国）</button>
+          </div>
+        </div>
+        <div class="coverage-card">
+          <h3>采集关键词</h3>
+          <p class="coverage-hint">仅保留标题或正文包含以下任一关键词的公告，避免无关标讯混入。</p>
+          <input class="input" id="cfgKeywords" placeholder="用逗号分隔，如 计量, 校准, 检定" />
+          <h3 style="margin-top:20px">定时采集周期</h3>
+          <div class="coverage-inline">
+            <select class="select" id="cfgInterval" style="width:180px">
+              <option value="15">每 15 分钟</option>
+              <option value="30">每 30 分钟</option>
+              <option value="60">每 60 分钟</option>
+              <option value="180">每 3 小时</option>
+              <option value="360">每 6 小时</option>
+            </select>
+            <button class="btn btn-primary" onclick="saveCoverage()">保存配置</button>
+          </div>
+        </div>
+        <div class="deploy-note">
+          <strong>运行提示</strong>
+          <p>当前为静态站点模式，数据源配置与定时采集需运行后端服务（<code>node server.js</code>）才能生效。将后端部署到云服务器后，前台会自动连接并实现多设备数据实时共享。</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ 页脚 ============ -->
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <strong>计标通</strong>
+        <span>计量 · 校准招投标信息平台</span>
+      </div>
+      <div class="footer-note">
+        平台展示信息仅供查询参考，具体以各政府采购网、公共资源交易平台发布的原始公告为准。
+      </div>
+      <div class="footer-links">
+        <a href="#" onclick="openSubscribe();return false;">订阅提醒</a>
+        <a href="#" onclick="openAdminLogin();return false;">管理后台</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ 弹窗：公告详情 ============ -->
+  <div class="modal-backdrop hidden" id="detailModal" onclick="if(event.target===this)closeModal('detailModal')">
+    <div class="modal modal-detail">
+      <div class="modal-head">
+        <div class="modal-head-tags" id="detailTags"></div>
+        <button class="modal-close" onclick="closeModal('detailModal')" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- ============ 弹窗：管理员登录 ============ -->
+  <div class="modal-backdrop hidden" id="loginModal" onclick="if(event.target===this)closeModal('loginModal')">
+    <div class="modal modal-login">
+      <div class="modal-head">
+        <h3>管理员登录</h3>
+        <button class="modal-close" onclick="closeModal('loginModal')" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="login-hint">登录后可录入、编辑与维护平台公告数据。</p>
+        <form onsubmit="submitLogin(event)">
+          <div class="form-field">
+            <label>管理员账号</label>
+            <input class="input" id="loginUser" placeholder="请输入账号" autocomplete="username" />
+          </div>
+          <div class="form-field">
+            <label>登录密码</label>
+            <input class="input" id="loginPass" type="password" placeholder="请输入密码" autocomplete="current-password" />
+          </div>
+          <div class="login-default" id="loginDefaultHint">演示账号：<code>admin</code>　密码：<code>jbt2026</code></div>
+          <div class="login-error hidden" id="loginError">账号或密码不正确</div>
+          <button class="btn btn-primary btn-block" type="submit">登录后台</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 弹窗：新增/编辑公告 ============ -->
+  <div class="modal-backdrop hidden" id="editorModal" onclick="if(event.target===this)closeModal('editorModal')">
+    <div class="modal modal-editor">
+      <div class="modal-head">
+        <h3 id="editorTitle">新增公告</h3>
+        <button class="modal-close" onclick="closeModal('editorModal')" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="editorForm" onsubmit="submitEditor(event)">
+          <input type="hidden" id="edId" />
+          <div class="form-grid">
+            <div class="form-field form-full">
+              <label>公告标题 <em>*</em></label>
+              <input class="input" id="edTitle" required placeholder="请输入完整的公告标题" />
+            </div>
+            <div class="form-field">
+              <label>项目编号</label>
+              <input class="input" id="edProjectCode" placeholder="如 110000-2026-110801-0328" />
+            </div>
+            <div class="form-field">
+              <label>公告类型 <em>*</em></label>
+              <select class="select" id="edType"></select>
+            </div>
+            <div class="form-field">
+              <label>业务领域 <em>*</em></label>
+              <select class="select" id="edCategory"></select>
+            </div>
+            <div class="form-field">
+              <label>所在地区 <em>*</em></label>
+              <select class="select" id="edRegion"></select>
+            </div>
+            <div class="form-field">
+              <label>采购方式</label>
+              <select class="select" id="edMethod"></select>
+            </div>
+            <div class="form-field">
+              <label>预算 / 中标金额（元）</label>
+              <input class="input" id="edBudget" type="number" min="0" step="0.01" placeholder="0" />
+            </div>
+            <div class="form-field form-full">
+              <label>采购人 <em>*</em></label>
+              <input class="input" id="edBuyer" required placeholder="采购单位名称" />
+            </div>
+            <div class="form-field">
+              <label>采购代理机构</label>
+              <input class="input" id="edAgency" placeholder="代理机构名称" />
+            </div>
+            <div class="form-field">
+              <label>信息来源平台</label>
+              <input class="input" id="edSource" placeholder="如 中国政府采购网" />
+            </div>
+            <div class="form-field">
+              <label>发布日期 <em>*</em></label>
+              <input class="input" id="edPublishDate" type="date" required />
+            </div>
+            <div class="form-field">
+              <label>投标截止时间</label>
+              <input class="input" id="edDeadline" type="date" />
+            </div>
+            <div class="form-field">
+              <label>中标供应商（中标公告填写）</label>
+              <input class="input" id="edWinner" placeholder="中标单位名称" />
+            </div>
+            <div class="form-field">
+              <label>联系人</label>
+              <input class="input" id="edContact" placeholder="联系人" />
+            </div>
+            <div class="form-field">
+              <label>联系电话</label>
+              <input class="input" id="edPhone" placeholder="联系电话" />
+            </div>
+            <div class="form-field form-full">
+              <label>关键词标签（用逗号分隔）</label>
+              <input class="input" id="edTags" placeholder="如 压力表, 校准, CNAS" />
+            </div>
+            <div class="form-field form-full">
+              <label>采购需求 / 公告摘要 <em>*</em></label>
+              <textarea class="input textarea" id="edSummary" required rows="4" placeholder="填写采购需求、服务范围、数量、技术要求等"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-ghost" type="button" onclick="closeModal('editorModal')">取消</button>
+            <button class="btn btn-primary" type="submit">保存公告</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 弹窗：订阅 / 收藏 ============ -->
+  <div class="modal-backdrop hidden" id="listModal" onclick="if(event.target===this)closeModal('listModal')">
+    <div class="modal modal-small">
+      <div class="modal-head">
+        <h3 id="listModalTitle">我的订阅</h3>
+        <button class="modal-close" onclick="closeModal('listModal')" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body" id="listModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ============ 提示条 ============ -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
