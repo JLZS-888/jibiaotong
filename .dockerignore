@@ -1,0 +1,6 @@
+data/db.json
+config.json
+node_modules
+dist
+.git
+*.log
