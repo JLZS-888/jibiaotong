@@ -1,5 +1,5 @@
 # 定时调用 Render 后端的 /api/sync 触发采集，绕过 Render 免费层休眠限制
-# 需在 GitHub 仓库 Settings -> Secrets 配置：
+# 需在 GitHub 仓库 Settings -> Secrets and variables -> Actions 配置：
 #   RENDER_URL    例如 https://jibiaotong.onrender.com（不要带末尾斜杠）
 #   SYNC_TOKEN    与 Render 环境变量 SYNC_TOKEN 保持一致
 name: 定时采集招投标信息
@@ -14,10 +14,22 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: 唤醒并触发采集
+      - name: 唤醒并触发采集（含冷启动重试）
         run: |
-          echo "触发采集: ${{ secrets.RENDER_URL }}/api/sync"
-          curl -fsS -X POST "${{ secrets.RENDER_URL }}/api/sync" \
-            -H "Content-Type: application/json" \
-            -H "Authorization: Bearer ${{ secrets.SYNC_TOKEN }}" \
-            -d '{}'
+          set -e
+          URL="${{ secrets.RENDER_URL }}/api/sync"
+          echo "目标: $URL"
+          # Render 免费层空闲 15 分钟会休眠，首次请求需约 1 分钟唤醒，故最多重试 6 次
+          for i in 1 2 3 4 5 6; do
+            echo "第 $i 次尝试..."
+            if curl -fsS --max-time 90 -X POST "$URL" \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer ${{ secrets.SYNC_TOKEN }}" \
+              -d '{}'; then
+              echo "采集触发成功"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "采集触发失败：请检查 RENDER_URL 与 SYNC_TOKEN 配置"
+          exit 1
