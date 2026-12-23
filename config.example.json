@@ -1,0 +1,23 @@
+{
+  "adminUser": "admin",
+  "adminPass": "请修改为强密码",
+  "keywords": ["计量", "校准", "检定", "标准物质", "量值溯源", "实验室认可"],
+  "coveredRegions": [],
+  "syncIntervalMin": 60,
+  "sources": {
+    "zhaobiao": {
+      "enabled": true,
+      "endpoint": "https://hq.zhaobiao.cn/api/search",
+      "apiKey": ""
+    },
+    "xunbiao": {
+      "enabled": true,
+      "endpoint": "https://mcp-server.zhiliaobiaoxun.com/api_v2/search_bids",
+      "apiKey": ""
+    },
+    "ccgp": {
+      "enabled": true,
+      "endpoint": "http://search.ccgp.gov.cn/bxsearch"
+    }
+  }
+}
