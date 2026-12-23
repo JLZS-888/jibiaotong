@@ -717,7 +717,9 @@
       }
       closeModal("editorModal");
       renderAdminTable(); renderList(); renderStats();
-      toast(id ? "公告已更新" : "公告已新增");
+      toast(state.sharedMode
+        ? (id ? "公告已更新（仅本地生效，刷新后恢复共享数据）" : "公告已新增（仅本地生效，刷新后恢复共享数据）")
+        : (id ? "公告已更新" : "公告已新增"));
     } catch (err) { toast("保存失败：" + err.message); }
   }
   async function deleteNotice(id) {
@@ -881,9 +883,24 @@
         try { await api("/api/auth/me"); state.admin = true; } catch (e) { state.token = ""; }
       }
     } else {
-      badge.innerHTML = "<i></i> 本地演示模式";
-      badge.title = "静态站点模式：启动 node server.js 后可启用云端共享与自动采集";
-      loadData();
+      // 静态模式：优先加载仓库定时更新的共享数据，实现多设备同一份数据
+      let sharedLoaded = false;
+      try {
+        const r = await fetch("shared-data.json?t=" + Date.now(), { cache: "no-store" });
+        if (r.ok) {
+          const arr = await r.json();
+          if (Array.isArray(arr) && arr.length) {
+            state.data = arr;
+            sharedLoaded = true;
+            state.sharedMode = true;
+          }
+        }
+      } catch (e) { /* 无共享文件则回退本地 */ }
+      if (!sharedLoaded) loadData();
+      badge.innerHTML = sharedLoaded ? "<i></i> 共享数据模式" : "<i></i> 本地演示模式";
+      badge.title = sharedLoaded
+        ? "数据来自仓库定时采集的共享库，所有设备一致；每 6 小时自动更新"
+        : "静态站点模式：启动 node server.js 后可启用云端共享与自动采集";
       try { state.admin = sessionStorage.getItem(SS_ADMIN) === "1"; } catch (e) {}
     }
 
