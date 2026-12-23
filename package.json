@@ -1,0 +1,15 @@
+{
+  "name": "jibiaotong",
+  "version": "1.0.0",
+  "description": "计标通 · 计量校准招投标信息聚合平台（零依赖 Node.js 后端 + 静态前端）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["计量", "校准", "招投标", "招标", "中标", "tender"],
+  "license": "MIT"
+}
